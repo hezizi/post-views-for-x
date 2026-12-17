@@ -1,0 +1,9 @@
+{
+  "name": "x-post-views",
+  "version": "1.3.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "package": "cd extension && zip -q -X ../x-post-views.zip manifest.json *.js *.css icons/*.png"
+  }
+}

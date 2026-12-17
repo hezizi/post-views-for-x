@@ -1,4 +1,4 @@
-# X Post Views · v1.3.0
+# Post Views for X · v1.3.0
 
 在 X（Twitter）网页版的帖子底部显示浏览量的 Chrome 扩展，非官方工具，与 X 无关。
 

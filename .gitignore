@@ -2,3 +2,9 @@ node_modules/
 .DS_Store
 test-results/
 *.zip
+
+# 密钥与本地配置
+*.pem
+*.crx
+.env*
+.claude/settings.local.json

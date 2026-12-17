@@ -35,3 +35,88 @@
   fill: currentColor;
   flex: none;
 }
+
+.xpv-link > span {
+  display: block;
+  line-height: 1;
+  /* Center the visible digit height, excluding the font's descender space. */
+  text-box: trim-both cap alphabetic;
+}
+
+.xpv-link::before {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border-radius: inherit;
+}
+
+.xpv-slot > .xpv-link:is(:hover, :focus-visible) {
+  color: #1d9bf0;
+}
+
+.xpv-link:is(:hover, :focus-visible)::before {
+  background-color: rgb(29 155 240 / 10%);
+}
+
+.xpv-link:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+
+body:is([style*="background-color: rgb(0, 0, 0)"], [style*="background-color: rgb(21, 32, 43)"]) .xpv-slot {
+  --xpv-muted: #8b98a5;
+}
+body[style*="background-color: rgb(255, 255, 255)"] .xpv-slot {
+  --xpv-muted: #536471;
+}
+@media (prefers-color-scheme: dark) {
+  .xpv-slot { --xpv-muted: #8b98a5; }
+}
+
+@container (max-width: 72px) {
+  .xpv-slot > a.xpv-link {
+    gap: 2px;
+    font-size: 12px;
+    margin-inline-start: 1px;
+  }
+  .xpv-link > svg { width: 16px; height: 16px; }
+  .xpv-link::before { inset-inline: -1px; }
+}
+@container (max-width: 58px) {
+  .xpv-slot > a.xpv-link {
+    flex-direction: column;
+    margin-inline: auto;
+    padding: 0;
+    gap: 0;
+    font-size: 10px;
+    line-height: 11px;
+  }
+  .xpv-link > svg { width: 13px; height: 13px; }
+}
+/* X switches to flex-auto on small cards. Leave the original controls
+   intact and tighten their horizontal padding only where a slot was added. */
+@container (max-width: 370px) {
+  div:has(> .xpv-slot) > [data-engagement-action] .x-engagement-pill {
+    padding-inline: 3px;
+  }
+}
+@container (max-width: 290px) {
+  div:has(> .xpv-slot) > [data-engagement-action] .x-engagement-pill {
+    padding-inline: 1px;
+  }
+  div:has(> .xpv-slot) > [data-engagement-action] .text-subtext2 {
+    font-size: 11px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .xpv-slot > a.xpv-link { transition: none; }
+}
+@container (max-width: 265px) {
+  div:has(> .xpv-slot) > [data-engagement-action] .x-engagement-pill > svg {
+    width: 16px;
+    height: 16px;
+  }
+  div:has(> .xpv-slot) > [data-engagement-action] .text-subtext2 {
+    padding-inline-start: 2px;
+  }
+}

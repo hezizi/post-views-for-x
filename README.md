@@ -1,5 +1,10 @@
 # Post Views for X · v1.3.0
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/preview-dark.png">
+  <img src="./docs/preview.png" width="100%" alt="同一条 X 帖子安装前后对比。安装后，点赞按钮旁显示 1.2 万次浏览，悬停可见完整数字 12,846。">
+</picture>
+
 在 X（Twitter）网页版的帖子底部显示浏览量的 Chrome 扩展，非官方工具，与 X 无关。
 
 ## 功能

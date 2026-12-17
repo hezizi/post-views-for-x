@@ -6,7 +6,10 @@
   const NATIVE = 'a[href*="/analytics"]:not(.xpv-link), [data-engagement-action="view"], [data-testid="viewCount"], use[href="#icon-bar-chart"], [data-icon="icon-bar-chart"]';
   const STATUS = /^\/(?:i\/web|[\w]+)\/status\/(\d{1,22})\/?$/;
   const ID = /^\d{1,22}$/;
+  // Only posts opened in this document have overrides. No account or persistent storage.
+  const details = new Map();
   let detailId = STATUS.exec(location.pathname)?.[1];
+  let detailSource;
 
   // Keep IDs as strings. Neither a missing count nor an unavailable view is zero.
   function number(value) {
@@ -79,6 +82,28 @@
     return number(digits?.replace(/[,\u00a0\u202f]/g, ''));
   }
 
+  function detailCount(container, id, timestamp) {
+    // Read X's own view control, never the post body, a quote or our inserted link.
+    for (const el of container.querySelectorAll('a[href*="/analytics"], [data-testid="viewCount"], [data-engagement-action="view"], button, [role="button"]')) {
+      if (el.closest(POST) !== container || el.closest('.xpv-slot, [data-testid="tweetText"]')) continue;
+      if (el.matches('a') && !el.pathname.endsWith('/status/' + id + '/analytics')) continue;
+      const text = el.textContent.trim();
+      const count = labeledCount(text) ?? labeledCount(el.getAttribute('aria-label'));
+      if (count !== null) return count;
+      if (el.matches('a, [data-testid="viewCount"], [data-engagement-action="view"]') && /^[\d,\u00a0\u202f]+$/.test(text)) {
+        const value = labeledCount(text + ' views');
+        if (value !== null) return value;
+      }
+    }
+    // Some layouts put plain text next to the timestamp, without a button.
+    for (let el = timestamp?.parentElement; el && el !== container; el = el.parentElement) {
+      if (el.querySelector('[data-testid="tweetText"], [role="group"], article, .xpv-slot')) break;
+      const value = labeledCount(el.textContent);
+      if (value !== null) return value;
+    }
+    return null;
+  }
+
   let format;
   function formatters() {
     const lang = document.documentElement.lang || navigator.language;
@@ -139,14 +164,38 @@
     const modern = like?.closest('[data-engagement-action="like"]');
     const row = modern?.parentElement ?? like?.parentElement?.closest('[role="group"]');
     const slot = row?.querySelector(':scope > .xpv-slot');
-    const sameCard = time && slot?.dataset.post === time.id;
-    const label = sameCard ? Number(slot.dataset.count) : labeledCount(row?.getAttribute('aria-label'));
+    // Once displayed, leave a card alone until a detail visit or row replacement.
+    const inFeed = time && time.id !== detailId;
+    const saved = inFeed ? details.get(time.id) : undefined;
+    const exact = time && !inFeed ? detailCount(container, time.id, time.a) : null;
+    const sameCard = inFeed && slot?.dataset.post === time.id;
+    const label = saved ?? exact ?? (sameCard ? Number(slot.dataset.count) : labeledCount(row?.getAttribute('aria-label')));
     const needsProps = !time || label === null;
     const { post, focal, native } = like && needsProps ? actionProps(like) : {};
     const id = time?.id ?? post?.id;
     if (!id) return slot?.remove();
-    if (!row || id === detailId || focal || native || row.querySelector(NATIVE)) return slot?.remove();
-    const count = label ?? (!post?.id || post.id === id ? post?.count : null);
+    const value = label ?? (!post?.id || post.id === id ? post?.count : null);
+    if (id === detailId) {
+      const control = time ? exact : detailCount(container, id);
+      const count = control ?? value;
+      // The old card can stay mounted behind the detail or reappear before Back.
+      // A fallback label must never replace an explicit detail control on teardown.
+      const priority = control !== null ? 3 : focal ? 2 : 1;
+      if (slot && priority === 1 && !detailSource) {
+        detailSource = { container, priority: 0, initial: count };
+      }
+      const unchanged = detailSource?.container === container && detailSource.priority === 0 &&
+        priority === 1 && detailSource.initial === count;
+      if (count != null && !unchanged && priority >= (detailSource?.priority ?? 0)) {
+        detailSource = { container, priority };
+        details.delete(id);
+        details.set(id, count);
+        if (details.size > 100) details.delete(details.keys().next().value);
+      }
+      return slot?.remove();
+    }
+    if (!row || focal || native || row.querySelector(NATIVE)) return slot?.remove();
+    const count = details.get(id) ?? value;
     if (count == null) return slot?.remove();
 
     let position = modern ?? like;
@@ -163,6 +212,9 @@
   function routeChanged() {
     const next = STATUS.exec(location.pathname)?.[1];
     if (next === detailId) return;
+    // Read once on exit in case only the component data changed before Back.
+    if (detailSource?.container.isConnected) update(detailSource.container);
+    detailSource = undefined;
     detailId = next;
     render();
   }
@@ -180,6 +232,7 @@
     for (const record of records) {
       const target = record.target.nodeType === 1 ? record.target : record.target.parentElement;
       if (!target || target.closest('.xpv-slot')) continue;
+      if (record.type === 'characterData' && !detailId) continue;
       if (record.attributeName === 'lang' && target === document.documentElement) return render();
       if (record.type === 'childList') {
         const nodes = [...record.addedNodes, ...record.removedNodes];
@@ -195,7 +248,7 @@
     }
     changed.forEach(update);
   }).observe(document, {
-    subtree: true, childList: true, attributes: true,
+    subtree: true, childList: true, characterData: true, attributes: true,
     attributeFilter: ['href', 'data-testid', 'data-engagement-action', 'aria-label', 'lang']
   });
   render();

@@ -4,6 +4,10 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test": "node --test tests/*.test.js",
     "package": "cd extension && zip -q -X ../x-post-views.zip manifest.json *.js *.css icons/*.png"
+  },
+  "devDependencies": {
+    "playwright-core": "1.62.0"
   }
 }

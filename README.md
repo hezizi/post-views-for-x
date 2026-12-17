@@ -18,9 +18,10 @@
 
 需要 Chrome 111 或更高版本。
 
-1. 打开 `chrome://extensions`，开启「开发者模式」
-2. 点击「加载已解压的扩展程序」，选择 [`extension`](./extension) 文件夹（ZIP 需先解压）
-3. 刷新 X 页面
+1. 从 [Releases](https://github.com/hezizi/post-view-for-x/releases/latest) 下载以 `post-view-for-x-` 开头的安装包并解压
+2. 打开 `chrome://extensions`，开启「开发者模式」
+3. 点击「加载已解压的扩展程序」，选择直接包含 `manifest.json` 的文件夹。使用源码安装时，选择 [`extension`](./extension) 文件夹
+4. 刷新 X 页面
 
 更新时，覆盖原文件夹后在扩展页点「重新加载」，再刷新 X 页面。手动加载的扩展不会自动更新。
 
@@ -51,7 +52,7 @@ npm test
 npm run package
 ```
 
-测试使用模拟页面和数据，不涉及真实账号，会检查扩展没有发出网络请求。打包结果为 `x-post-views.zip`。
+测试使用模拟页面和数据，不涉及真实账号，会检查扩展没有发出网络请求。打包结果为 `post-view-for-x.zip`。
 
 ## 打赏
 

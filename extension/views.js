@@ -127,11 +127,57 @@
     return path.replace(/^\/i\/web\/status\//, '/i/status/') + '/analytics';
   }
 
+  function openAnalytics(event) {
+    event.stopPropagation();
+    const link = event.currentTarget;
+    const row = link.parentElement.parentElement;
+    const time = statusLink(row.closest(POST));
+    // A virtualized row may have been reassigned since the last render.
+    if (time) link.setAttribute('href', analyticsPath(time, time.id));
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey ||
+        event.shiftKey || event.altKey) return;
+
+    const path = link.pathname;
+    if (!/^\/[\w]+\/status\/\d{1,22}\/analytics$/.test(path)) return;
+
+    // X maps this route to its own modal and keeps the feed mounted. A full
+    // document navigation to the same URL would lose the current background.
+    let legacy;
+    const fiber = currentFiber(row) ?? currentFiber(row.querySelector(LIKE)) ?? currentFiber(time?.a);
+    for (let node = fiber; node; node = node.return) {
+      const props = node.memoizedProps;
+      if (!props) continue;
+      const router = props.router ?? props.value;
+      if (typeof router?.navigate === 'function' && typeof router.buildLocation === 'function') {
+        event.preventDefault();
+        const before = location.href;
+        const fallback = () => {
+          if (link.isConnected && location.href === before) location.assign(path);
+        };
+        try {
+          Promise.resolve(router.navigate({ to: path, resetScroll: false })).catch(fallback);
+        } catch { fallback(); }
+        return;
+      }
+      const history = props.history ?? props.value?.history ?? props.value?.navigator;
+      if (typeof history?.push === 'function' && typeof history.listen === 'function') legacy ??= history;
+    }
+    // Older X clients expose React Router history. Otherwise let the browser
+    // follow the analytics link, including for modified clicks and new tabs.
+    if (legacy) {
+      try {
+        legacy.push(path);
+        event.preventDefault();
+      } catch { /* The link still works when the router is unavailable. */ }
+    }
+  }
+
   function createCounter() {
     const slot = document.createElement('div');
     slot.className = 'xpv-slot';
     const link = document.createElement('a');
     link.className = 'xpv-link';
+    link.setAttribute('aria-haspopup', 'dialog');
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.setAttribute('viewBox', '0 0 24 24');
     svg.setAttribute('aria-hidden', 'true');
@@ -139,6 +185,7 @@
     bars.setAttribute('d', 'M3 11h2.3v10H3zM8.25 3h2.3v18h-2.3zM13.5 7.5h2.3V21h-2.3zM18.75 13H21v8h-2.25z');
     svg.append(bars);
     link.append(svg, document.createElement('span'));
+    link.addEventListener('click', openAnalytics);
     slot.append(link);
     return slot;
   }

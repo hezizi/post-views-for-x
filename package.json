@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "test": "node --test tests/*.test.js",
-    "package": "cd extension && zip -q -X ../post-view-for-x.zip manifest.json *.js *.css icons/*.png"
+    "package": "cd extension && zip -q -X ../post-view-for-x.zip manifest.json *.js *.css icons/*.png",
+    "store": "node store/render.js"
   },
   "devDependencies": {
     "playwright-core": "1.62.0"

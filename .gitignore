@@ -8,3 +8,8 @@ test-results/
 *.crx
 .env*
 .claude/settings.local.json
+
+# 本地上架资料
+store/listing.md
+store/privacy.md
+docs/chrome-web-store-guide.md

@@ -1,3 +1,9 @@
+<div align="right">
+
+**简体中文** | [English](./README.en.md)
+
+</div>
+
 # Post Views for X · v1.3.0
 
 <picture>

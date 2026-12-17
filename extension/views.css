@@ -1,0 +1,37 @@
+.xpv-slot {
+  display: flex;
+  flex: 1 1 0%;
+  align-items: center;
+  min-width: 40px;
+  container-type: inline-size;
+  overflow: visible;
+}
+
+.xpv-slot > a.xpv-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 20px;
+  gap: 4px;
+  position: relative;
+  border-radius: 999px;
+  color: var(--x-fg-secondary, var(--xpv-muted, #536471));
+  text-decoration: none;
+  font: 400 calc(13px * var(--x-font-scale, 1))/20px var(--x-font-brand, TwitterChirp), "Helvetica Neue", Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 120ms ease;
+}
+
+:where([data-engagement-action="like"]) + .xpv-slot > .xpv-link {
+  margin-inline-start: 10px;
+}
+
+.xpv-link > svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+  flex: none;
+}

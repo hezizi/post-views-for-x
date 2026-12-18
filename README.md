@@ -24,12 +24,10 @@
 
 需要 Chrome 111 或更高版本。
 
-1. 从 [Releases](https://github.com/hezizi/post-views-for-x/releases/latest) 下载以 `post-views-for-x-` 开头的安装包并解压
-2. 打开 `chrome://extensions`，开启「开发者模式」
-3. 点击「加载已解压的扩展程序」，选择直接包含 `manifest.json` 的文件夹。使用源码安装时，选择 [`extension`](./extension) 文件夹
-4. 刷新 X 页面
+1. 打开 [Chrome 应用商店页面](https://chromewebstore.google.com/detail/annagfjgiknjgpigmdmkheoilmoiibcm)，点击「添加至 Chrome」
+2. 刷新 X 页面
 
-更新时，覆盖原文件夹后在扩展页点「重新加载」，再刷新 X 页面。手动加载的扩展不会自动更新。
+商店版本会自动更新。
 
 ## 隐私与安全
 
@@ -50,6 +48,8 @@
 ## 开发
 
 需要 Node.js 22 或更高版本。
+
+从源码加载：打开 `chrome://extensions`，开启「开发者模式」，点击「加载已解压的扩展程序」，选择 [`extension`](./extension) 文件夹，再刷新 X 页面。手动加载的扩展不会自动更新，改完代码后要在扩展页点「重新加载」。
 
 ```sh
 npm ci

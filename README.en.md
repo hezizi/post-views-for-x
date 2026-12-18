@@ -24,12 +24,10 @@ A Chrome extension that shows view counts at the bottom of posts on X (Twitter) 
 
 Requires Chrome 111 or later.
 
-1. Download the package whose name starts with `post-views-for-x-` from [Releases](https://github.com/hezizi/post-views-for-x/releases/latest) and unzip it
-2. Open `chrome://extensions` and turn on **Developer mode**
-3. Click **Load unpacked** and select the folder that directly contains `manifest.json`. If you're installing from source, select the [`extension`](./extension) folder
-4. Refresh the X page
+1. Open the [Chrome Web Store page](https://chromewebstore.google.com/detail/annagfjgiknjgpigmdmkheoilmoiibcm) and click **Add to Chrome**
+2. Refresh the X page
 
-To update, replace the old folder with the new files, click **Reload** on the extensions page, then refresh the X page. Extensions loaded manually don't update automatically.
+The Web Store version updates automatically.
 
 ## Privacy and security
 
@@ -50,6 +48,8 @@ The extension doesn't automate anything, scrape data or send requests; it only d
 ## Development
 
 Requires Node.js 22 or later.
+
+To load from source: open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked**, select the [`extension`](./extension) folder, then refresh the X page. Extensions loaded manually don't update automatically; click **Reload** on the extensions page after changing the code.
 
 ```sh
 npm ci
